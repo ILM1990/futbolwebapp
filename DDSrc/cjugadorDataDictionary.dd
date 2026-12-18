@@ -1,4 +1,5 @@
 ﻿Use DataDict.pkg
+Use NacionalidadVT.pkg
 
 Open jugador
 Open jugadorposicion
@@ -18,6 +19,20 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+        // Nacionalidad: se elige de la tabla de validacion (CodeMast/CodeType, Type "NACIONAL")
+        Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadVT
+
+        // PK protegida
+        Set Key_Field_State Field jugador.ID to True
+
+        // Nombre y apellido: no modificables (DD_NOENTER)
+        Set Field_Option Field jugador.Nombre   DD_NOENTER to True
+        Set Field_Option Field jugador.Apellido DD_NOENTER to True
+
+        // Campos NOT NULL de la BD
+        Set Field_Option Field jugador.Nombre   DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
 
     End_Procedure
 

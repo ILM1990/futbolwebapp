@@ -1,4 +1,4 @@
-ï»¿Use cWebView.pkg
+Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebButton.pkg
 Use cWebList.pkg
@@ -72,7 +72,7 @@ Object oSelectLiga is a cWebView
         // Columna 2: pais (segunda linea, texto pequeno)
         Object oligaPais is a cWebColumn
             Entry_Item liga.Pais
-            Set psCaption to "Pais"
+            Set psCaption to "Pa¡s"
             Set pbNewLine to True
             Set psCSSClass to "RowDetail"
         End_Object

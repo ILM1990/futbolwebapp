@@ -18,6 +18,13 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // PK protegida (esta tabla no tiene campos nombre/apellido)
+        Set Key_Field_State Field jugadorposicion.ID to True
+
+        // Campos NOT NULL de la BD
+        Set Field_Option Field jugadorposicion.JugadorID  DD_REQUIRED to True
+        Set Field_Option Field jugadorposicion.PosicionID DD_REQUIRED to True
+
     End_Procedure
 
 End_Class

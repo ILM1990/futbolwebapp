@@ -1,0 +1,10 @@
+﻿// Tabla de validacion compartida de nacionalidades (jugador y entrenador).
+// Los valores estan en CodeMast/CodeType con Type = "NACIONAL"
+// (se cargan con AppSrc\SeedNacionalidades.src; Type y Code miden 10 caracteres max).
+Use DDValTbl.pkg
+
+Object oNacionalidadVT is a CodeValidationTable
+    Set Type_Value to "NACIONAL"
+    Set Table_Title to "Nacionalidades"
+    Set Allow_Blank_State to True   // Nacionalidad admite NULL en la BD
+End_Object

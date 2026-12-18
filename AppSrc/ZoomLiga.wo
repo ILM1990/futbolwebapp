@@ -1,4 +1,4 @@
-ï»¿Use cWebView.pkg
+Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
 Use cWebGroup.pkg
@@ -55,7 +55,7 @@ Object oZoomLiga is a cWebView
             Object oligaPais is a cWebForm
                 Entry_Item liga.Pais
                 Set piColumnSpan to 6
-                Set psLabel to "Pais"
+                Set psLabel to "Pa¡s"
                 Set peLabelPosition to lpTop
             End_Object
 
@@ -70,7 +70,7 @@ Object oZoomLiga is a cWebView
             Object oligaEquiposMax is a cWebForm
                 Entry_Item liga.EquiposMax
                 Set piColumnSpan to 3
-                Set psLabel to "Equipos max."
+                Set psLabel to "Equipos m x."
                 Set peLabelPosition to lpTop
             End_Object
         End_Object

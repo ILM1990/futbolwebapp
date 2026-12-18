@@ -1,6 +1,7 @@
 Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
@@ -70,7 +71,7 @@ Object oZoomEntrenador is a cWebView
                 Set peLabelPosition to lpTop
             End_Object
 
-            Object oentrenadorNacionalidad is a cWebForm
+            Object oentrenadorNacionalidad is a cWebCombo
                 Entry_Item entrenador.Nacionalidad
                 Set piColumnSpan to 6
                 Set piColumnIndex to 0
@@ -155,6 +156,16 @@ Object oZoomEntrenador is a cWebView
             End_Procedure
         End_Object
 
+        // Despedir: deja al entrenador sin equipo (entrenador.EquipoID = NULL)
+        Object oDespedirBtn is a cWebMenuItem
+            Set psCaption to "Despedir"
+            Set psCSSClass to "WebDeleteMenuItem"
+
+            Procedure OnClick
+                Send DoDespedir
+            End_Procedure
+        End_Object
+
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCaption to C_$ToolTipClear
             Set peActionDisplay to adMenu
@@ -165,12 +176,23 @@ Object oZoomEntrenador is a cWebView
         End_Object
     End_Object
 
+    // Quita el equipo al entrenador y guarda. Al vaciar el DDO padre (equipo) con
+    // ParentNullAllowed activo, el guardado deja entrenador.EquipoID a NULL.
+    Procedure DoDespedir
+        Send Clear of oequipoDD
+        Send Request_Save
+    End_Procedure
+
     Procedure SetActionButtons
         tWebNavigateData NavigateData
-        Boolean bHasRecord
+        Boolean bHasRecord bTieneEquipo
 
         Get GetNavigateData to NavigateData
         Get HasRecord of oentrenadorDD to bHasRecord
+        Get HasRecord of oequipoDD to bTieneEquipo
+
+        // "Despedir" visible si el entrenador existe y tiene equipo (no hace falta pulsar Editar)
+        WebSet pbRender of oDespedirBtn to (bHasRecord and bTieneEquipo)
 
         WebSet pbRender of oEditBtn          to False
         WebSet pbRender of oSaveBtn          to False

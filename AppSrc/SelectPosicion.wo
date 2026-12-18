@@ -51,7 +51,7 @@ Object oSelectPosicion is a cWebView
 
         Object oposicionNombre is a cWebColumn
             Entry_Item posicion.Nombre
-            Set psCaption to "Posicion"
+            Set psCaption to "Posici¢n"
             Set psCSSClass to "RowCaption"
         End_Object
 
@@ -101,7 +101,7 @@ Object oSelectPosicion is a cWebView
         End_Object
 
         Object oNewButton is a cWebMenuItem
-            Set psCaption to "Nueva posicion"
+            Set psCaption to "Nueva posici¢n"
             Set psCSSClass to "WebClearMenuItem"
 
             WebRegisterPath ntNavigateForward oZoomPosicion Self "NuevaPosicion"

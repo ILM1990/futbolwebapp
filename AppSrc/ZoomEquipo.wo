@@ -99,7 +99,7 @@ Object oZoomEquipo is a cWebView
             Object oligaPais is a cWebForm
                 Entry_Item liga.Pais
                 Set piColumnSpan to 3
-                Set psLabel to "Pais"
+                Set psLabel to "Pa¡s"
                 Set peLabelPosition to lpTop
                 Set pbEnabled to False   // solo informativo
             End_Object

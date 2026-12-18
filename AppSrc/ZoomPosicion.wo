@@ -9,12 +9,12 @@ Use cposicionDataDictionary.dd
 
 // ZOOM de Posicion: ficha de una posicion (portero, defensa...).
 Object oZoomPosicion is a cWebView
-    Set psCaption to "Posicion"
+    Set psCaption to "Posici¢n"
     Set pbShowCaption to False
     Set peWebViewStyle to wvsDrillDown
     Set peViewType to vtZoom
     Set Verify_Save_msg to 0
-    Set psStateViewName to "Posicion"
+    Set psStateViewName to "Posici¢n"
 
     Set piMaxWidth to 1024
     Set piColumnCount to 12
@@ -32,7 +32,7 @@ Object oZoomPosicion is a cWebView
         Object oDatosGroup is a cWebGroup
             Set piColumnCount to 12
             Set piColumnSpan to 12
-            Set psCaption to "Datos de la posicion"
+            Set psCaption to "Datos de la posici¢n"
             WebSetResponsive piColumnCount rmMobile to 1
 
             Object oposicionID is a cWebForm
@@ -128,7 +128,7 @@ Object oZoomPosicion is a cWebView
             Send SetBreadcrumbCaption (Trim(posicion.Nombre))
         End
         Else Begin
-            Send SetBreadcrumbCaption "Nueva posicion"
+            Send SetBreadcrumbCaption "Nueva posici¢n"
         End
 
         Send SetActionButtons

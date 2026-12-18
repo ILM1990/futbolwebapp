@@ -17,7 +17,7 @@ Register_Object oSelectPosicion
 // Se abre desde la lista de posiciones de la Zoom del jugador.
 // Al crear una nueva, abre directamente la Select de posiciones para elegirla.
 Object oZoomJugadorPosicion is a cWebView
-    Set psCaption to "Posicion del jugador"
+    Set psCaption to "Posici¢n del jugador"
     Set pbShowCaption to False
     Set peWebViewStyle to wvsDrillDown
     Set peViewType to vtZoom
@@ -91,13 +91,13 @@ Object oZoomJugadorPosicion is a cWebView
         Object oPosicionGroup is a cWebGroup
             Set piColumnCount to 12
             Set piColumnSpan to 12
-            Set psCaption to "Posicion"
+            Set psCaption to "Posici¢n"
             WebSetResponsive piColumnCount rmMobile to 1
 
             Object oposicionID is a cWebForm
                 Entry_Item posicion.ID
                 Set piColumnSpan to 3
-                Set psLabel to "ID posicion"
+                Set psLabel to "ID posici¢n"
                 Set peLabelPosition to lpTop
                 Set pbPromptButton to True
 
@@ -147,7 +147,7 @@ Object oZoomJugadorPosicion is a cWebView
         End_Object
 
         Object oDeleteBtn is a cWebMenuItem
-            Set psCaption to "Quitar posicion"
+            Set psCaption to "Quitar posici¢n"
             Set psCSSClass to "WebDeleteMenuItem"
 
             Procedure OnClick
@@ -177,7 +177,7 @@ Object oZoomJugadorPosicion is a cWebView
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn        to False
 
-        // "Quitar posicion" siempre disponible si la asignacion existe (no hace falta pulsar Editar)
+        // "Quitar posici¢n" siempre disponible si la asignacion existe (no hace falta pulsar Editar)
         WebSet pbRender of oDeleteBtn to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
@@ -199,7 +199,7 @@ Object oZoomJugadorPosicion is a cWebView
         End_Procedure
 
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-            Get NamedValueAdd NavigateData.NamedValues "Cabecera" "Elige la posicion que quieres asignar al jugador" to NavigateData.NamedValues
+            Get NamedValueAdd NavigateData.NamedValues "Cabecera" "Elige la posici¢n que quieres asignar al jugador" to NavigateData.NamedValues
         End_Procedure
     End_Object
 
@@ -216,7 +216,7 @@ Object oZoomJugadorPosicion is a cWebView
             Send SetBreadcrumbCaption (Trim(posicion.Nombre))
         End
         Else Begin
-            Send SetBreadcrumbCaption "Nueva posicion"
+            Send SetBreadcrumbCaption "Nueva posici¢n"
         End
 
         Send SetActionButtons

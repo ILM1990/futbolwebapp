@@ -1,6 +1,7 @@
 Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
@@ -16,7 +17,7 @@ Use cposicionDataDictionary.dd
 Use cjugadorposicionDataDictionary.dd
 
 Register_Object oSelectEquipo
-Register_Object oZoomJugadorPosicion
+Register_Object oSelectJugadorPosicion
 
 // ZOOM de Jugador. El equipo se elige con el boton de busqueda (lookup a oSelectEquipo).
 Object oZoomJugador is a cWebView
@@ -87,7 +88,7 @@ Object oZoomJugador is a cWebView
                 Set peLabelPosition to lpTop
             End_Object
 
-            Object ojugadorNacionalidad is a cWebForm
+            Object ojugadorNacionalidad is a cWebCombo
                 Entry_Item jugador.Nacionalidad
                 Set piColumnSpan to 6
                 Set piColumnIndex to 0
@@ -146,30 +147,23 @@ Object oZoomJugador is a cWebView
             Set psCaption to "Posiciones"
             WebSetResponsive piColumnCount rmMobile to 1
 
-            Object oNuevaPosicionBtn is a cWebButton
-                Set piColumnSpan to 3
-                Set psCaption to "Anadir posicion"
-                Set Server to ojugadorposicionDD
+            // Abre SelectJugadorPosicion para anadir/borrar posiciones de ESTE jugador
+            Object oEditarPosicionesBtn is a cWebButton
+                Set piColumnSpan to 4
+                Set psCaption to "Editar Posiciones"
 
-                WebRegisterPath ntNavigateForward oZoomJugadorPosicion Self "NuevaPosicionJugador"
+                WebRegisterPath ntNavigateForward oSelectJugadorPosicion
 
                 Procedure OnClick
                     Send NavigatePath
                 End_Procedure
 
                 Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                    Integer iJugadorID
                     Move True to NavigateData.bSaveBeforeNavigate   // guarda el jugador antes (si es nuevo)
-                    Move True to NavigateData.bNewRecord
-                End_Procedure
-
-                // Solo se puede anadir cuando el jugador esta en modo edicion
-                Procedure Refresh Integer eMode
-                    Boolean bReadOnly bSynching
-                    Get AppSynching to bSynching
-                    If (not(bSynching)) Begin
-                        Get IsViewReadOnly to bReadOnly
-                        WebSet pbEnabled to (not(bReadOnly))
-                    End
+                    // La vista de posiciones recibe el ID del jugador de forma explicita
+                    Get Field_Current_Value of ojugadorDD Field jugador.ID to iJugadorID
+                    Get NamedValueAdd NavigateData.NamedValues "JugadorID" iJugadorID to NavigateData.NamedValues
                 End_Procedure
             End_Object
 
@@ -183,32 +177,11 @@ Object oZoomJugador is a cWebView
 
                 Object oposicionNombre is a cWebColumn
                     Entry_Item posicion.Nombre
-                    Set psCaption to "Posicion"
+                    Set psCaption to "Posici¢n"
                 End_Object
 
-                // Boton papelera en cada fila: quita esa posicion al jugador
-                Object oQuitarBtn is a cWebColumnButton
-                    Set psCaption to "Quitar"
-                    Set piWidth to 50
-                    Set pbFixedWidth to True
-                    Set pbResizable to False
-                    Set psBtnCssClass to "WebButtonIcon WebIcon_Delete"
-                    Set peAlign to alignRight
-
-                    Procedure OnClick String sButton String sRowId
-                        Send Request_Delete of ojugadorposicionDD
-                    End_Procedure
-                End_Object
-
-                WebRegisterPath ntNavigateForward oZoomJugadorPosicion
-
+                // Solo lectura: se edita con el boton "Editar Posiciones"
                 Procedure OnRowClick String sRowID
-                    Send NavigatePath
-                End_Procedure
-
-                Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-                    Get IsViewReadOnly to NavigateData.bReadOnly
-                    Move True to NavigateData.bSaveBeforeNavigate
                 End_Procedure
             End_Object
         End_Object

@@ -1,0 +1,75 @@
+// Utilidad de un solo uso: carga en las tablas de validacion (CodeType / CodeMast)
+// las nacionalidades que hay en la BD de futbol. Se puede ejecutar varias veces:
+// no duplica nada.
+Use DfAllEnt.pkg
+
+// Sin este objeto el programa no abre el workspace y falla con el error 75 (Can't open table)
+Object oApplication is a cApplication
+End_Object
+
+Open CodeType
+Open CodeMast
+
+// OJO: en CodeMast los campos Type y Code miden 10 caracteres como maximo
+Define CS_TIPO for "NACIONAL"
+
+Procedure AddNac String sNac
+    // Registro del tipo (solo la primera vez)
+    Clear CodeType
+    Move CS_TIPO to CodeType.Type
+    Find eq CodeType by Index.1
+    If (not(Found)) Begin
+        Clear CodeType
+        Move CS_TIPO to CodeType.Type
+        Move "Nacionalidades de jugadores y entrenadores" to CodeType.Description
+        SaveRecord CodeType
+    End
+
+    // Valor
+    Clear CodeMast
+    Move CS_TIPO to CodeMast.Type
+    Move sNac    to CodeMast.Code
+    Find eq CodeMast by Index.1
+    If (not(Found)) Begin
+        Clear CodeMast
+        Move CS_TIPO to CodeMast.Type
+        Move sNac    to CodeMast.Code
+        Move sNac    to CodeMast.Description
+        SaveRecord CodeMast
+    End
+End_Procedure
+
+Send AddNac "Alem n"
+Send AddNac "Argentino"
+Send AddNac "Belga"
+Send AddNac "Brasile¤o"
+Send AddNac "Colombiano"
+Send AddNac "Egipcio"
+Send AddNac "Escoc‚s"
+Send AddNac "Espa¤ol"
+Send AddNac "Esloveno"
+Send AddNac "Franc‚s"
+Send AddNac "H£ngaro"
+Send AddNac "Ingl‚s"
+Send AddNac "Italiano"
+Send AddNac "Mozambique"
+Send AddNac "Neerland‚s"
+Send AddNac "Noruego"
+Send AddNac "Polaco"
+Send AddNac "Portugu‚s"
+Send AddNac "Uruguayo"
+
+Direct_Output "seed.log"
+Integer iL1 iL2 iL3
+Get_Attribute DF_FIELD_LENGTH of CodeMast.File_Number 1 to iL1
+Get_Attribute DF_FIELD_LENGTH of CodeMast.File_Number 2 to iL2
+Get_Attribute DF_FIELD_LENGTH of CodeMast.File_Number 3 to iL3
+Writeln "LONGITUDES CodeMast Type/Code/Description: " iL1 "/" iL2 "/" iL3
+Writeln "CodeType abierto: " (CodeType.File_Number) " CodeMast: " (CodeMast.File_Number)
+Clear CodeMast
+Find gt CodeMast by Index.1
+While (Found)
+    Writeln CodeMast.Type "|" CodeMast.Code
+    Find gt CodeMast by Index.1
+Loop
+Close_Output
