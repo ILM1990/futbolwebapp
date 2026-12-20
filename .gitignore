@@ -37,3 +37,9 @@ IdeSrc/*.dsk
 # --- Basura del sistema ------------------------------------------------
 Thumbs.db
 desktop.ini
+
+# --- PDFs subidos por la app (se conservan las carpetas, no el contenido) ---
+Files/blanco/*
+Files/negro/*
+!Files/blanco/.gitkeep
+!Files/negro/.gitkeep

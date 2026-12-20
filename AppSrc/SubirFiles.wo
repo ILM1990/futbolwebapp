@@ -1,0 +1,269 @@
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebLabel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+
+// Subida de PDFs a dos carpetas nuevas del proyecto: Files\blanco y Files\negro
+// (fuera de AppHtml, asi no se sirven directamente por la web).
+//  - Cada carpeta tiene su WebGroup: se puede arrastrar el PDF encima o usar su boton.
+//  - Solo se aceptan PDFs: se valida la extension al empezar y la cabecera "%PDF" al terminar.
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDFs"
+    Set pbShowCaption to False
+    Set peWebViewStyle to wvsDrillDown
+    Set psStateViewName to "SubirPDFs"
+
+    Set piMaxWidth to 1024
+    Set piColumnCount to 4
+    WebSetResponsive piColumnCount rmTabletPortrait to 2
+
+    // Devuelve la carpeta destino (Files\<sSub>) y la crea si no existe.
+    Function CarpetaDestino String sSub Returns String
+        String  sBase sRuta
+        Boolean bExiste
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sBase
+        Move (sBase + "\Files") to sBase
+        File_Exist sBase bExiste
+        If (not(bExiste)) Begin
+            Make_Directory sBase
+        End
+
+        Move (sBase + "\" + sSub) to sRuta
+        File_Exist sRuta bExiste
+        If (not(bExiste)) Begin
+            Make_Directory sRuta
+        End
+        Function_Return sRuta
+    End_Function
+
+    // Comprueba que el nombre sea de un PDF y no intente salirse de la carpeta.
+    Function NombreValido String sFileName Returns Boolean
+        If (Length(sFileName) <= 4) Function_Return False
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Function_Return False
+        If (Pos("\", sFileName) > 0 or Pos("/", sFileName) > 0 or Pos(":", sFileName) > 0 or Pos("..", sFileName) > 0) Function_Return False
+        Function_Return True
+    End_Function
+
+    // Un PDF de verdad empieza por "%PDF".
+    Function EsPdfReal String sPath Returns Boolean
+        Integer iCh
+        String  sCab
+        Boolean bExiste
+
+        File_Exist sPath bExiste
+        If (not(bExiste)) Function_Return False
+
+        Get Seq_New_Channel to iCh
+        Direct_Input channel iCh ("binary:" + sPath)
+        Read_Block channel iCh sCab 4
+        Close_Input channel iCh
+        Send Seq_Release_Channel iCh
+        Function_Return (sCab = "%PDF")
+    End_Function
+
+    // Ruta donde se guarda al subir. El servidor solo deja guardar en su carpeta de
+    // subidas registrada (UploadFolder); todo archivo sube alli primero y despues
+    // ProcesarArchivo decide si es PDF. Devuelve "" para cancelar (nombre con rutas).
+    Function RutaSubida String sFileName Returns String
+        String  sRuta
+        Boolean bExiste
+
+        If (Pos("\", sFileName) > 0 or Pos("/", sFileName) > 0 or Pos(":", sFileName) > 0 or Pos("..", sFileName) > 0) Begin
+            Function_Return ""
+        End
+
+        Get UploadFolder True to sRuta
+        Move (sRuta + "\" + sFileName) to sRuta
+        File_Exist sRuta bExiste
+        If (bExiste) Begin
+            EraseFile sRuta
+        End
+        Function_Return sRuta
+    End_Function
+
+    // Valida el archivo ya subido. Devuelve "" si era un PDF valido (y lo copia a su
+    // carpeta), o el motivo del rechazo. Borra siempre la copia temporal.
+    Function ProcesarArchivo String sCarpeta String sFileName String sLocalPath Returns String
+        String  sDestino sMotivo
+        Boolean bExiste
+
+        If (not(NombreValido(Self, sFileName))) Begin
+            Move "no es un archivo .pdf" to sMotivo
+        End
+        Else If (not(EsPdfReal(Self, sLocalPath))) Begin
+            Move "el contenido no es un PDF" to sMotivo
+        End
+        Else Begin
+            Get CarpetaDestino sCarpeta to sDestino
+            Move (sDestino + "\" + sFileName) to sDestino
+            File_Exist sDestino bExiste
+            If (bExiste) Begin
+                EraseFile sDestino
+            End
+            CopyFile sLocalPath to sDestino
+        End
+        EraseFile sLocalPath
+        Function_Return sMotivo
+    End_Function
+
+    // Mensaje final de cada subida.
+    Procedure ResumenSubida String sCarpeta Integer iOk String sMal
+        String sMsg
+
+        Move ("Subidos a '" + sCarpeta + "': " + String(iOk) + " PDF(s).") to sMsg
+        If (sMal <> "") Begin
+            Move (sMsg + Character(10) + Character(10) + "Rechazados:" + Character(10) + sMal) to sMsg
+        End
+        WebSet psCaption of oResultado to (Replaces(Character(10), sMsg, " "))
+        WebSet pbRender  of oResultado to True
+        Send ShowInfoBox sMsg "Subida de PDFs"
+    End_Procedure
+
+    Object oHeader is a cWebLabel
+        Set psCaption to "Sube archivos PDF a las carpetas 'blanco' y 'negro'. Arrastra el PDF sobre el cuadro o usa su bot¢n."
+        Set piColumnSpan to 0
+    End_Object
+
+    // Resultado de la ultima subida (ademas de la ventana de aviso)
+    Object oResultado is a cWebLabel
+        Set psCaption to ""
+        Set piColumnSpan to 0
+        Set pbRender to False
+    End_Object
+
+    // ---- Carpeta BLANCO ------------------------------------------------
+    Object oGrupoBlanco is a cWebGroup
+        Set psCaption to "Carpeta blanco"
+        Set piColumnSpan to 2
+        Set piColumnCount to 2
+
+        Object oBlancoTexto is a cWebLabel
+            Set psCaption to "Arrastra aqu¡ tus PDFs"
+            Set piColumnSpan to 2
+        End_Object
+
+        Object oSubirBlancoBtn is a cWebFileUploadButton
+            Set piColumnSpan to 2
+            Set psCaption to "Subir PDF a blanco"
+            Set pbMultiFile to True
+            // Sin psAccept a proposito: el navegador descartaria en silencio los que no
+            // son PDF; asi llegan al servidor, que los valida y avisa del rechazo.
+            Set phoDropZone to oGrupoBlanco
+
+            // Estado de la subida en curso: propiedades web (cada paso es una peticion
+            // distinta al servidor, y puede atenderla otro proceso WebApp.exe).
+            { WebProperty=Server }
+            Property Integer piOk 0
+            { WebProperty=Server }
+            Property String  psMal ""
+
+            Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                String sRuta
+                Get RutaSubida of oSubirFiles sFileName to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Integer iOk
+                String  sMotivo sMal
+
+                Forward Send OnFileFinished sFileName sLocalPath
+                Get ProcesarArchivo of oSubirFiles "blanco" sFileName sLocalPath to sMotivo
+                If (sMotivo = "") Begin
+                    WebGet piOk to iOk
+                    WebSet piOk to (iOk + 1)
+                End
+                Else Begin
+                    WebGet psMal to sMal
+                    WebSet psMal to (sMal + "- " + sFileName + " (" + sMotivo + ")" + Character(10))
+                End
+            End_Procedure
+
+            Procedure OnUploadFinished
+                Integer iOk
+                String  sMal
+
+                Forward Send OnUploadFinished
+                WebGet piOk  to iOk
+                WebGet psMal to sMal
+                WebSet piOk  to 0
+                WebSet psMal to ""
+                Send ResumenSubida of oSubirFiles "blanco" iOk sMal
+            End_Procedure
+        End_Object
+    End_Object
+
+    // ---- Carpeta NEGRO -------------------------------------------------
+    Object oGrupoNegro is a cWebGroup
+        Set psCaption to "Carpeta negro"
+        Set piColumnSpan to 2
+        Set piColumnCount to 2
+
+        Object oNegroTexto is a cWebLabel
+            Set psCaption to "Arrastra aqu¡ tus PDFs"
+            Set piColumnSpan to 2
+        End_Object
+
+        Object oSubirNegroBtn is a cWebFileUploadButton
+            Set piColumnSpan to 2
+            Set psCaption to "Subir PDF a negro"
+            Set pbMultiFile to True
+            // Sin psAccept a proposito: el navegador descartaria en silencio los que no
+            // son PDF; asi llegan al servidor, que los valida y avisa del rechazo.
+            Set phoDropZone to oGrupoNegro
+
+            // Estado de la subida en curso: propiedades web (cada paso es una peticion
+            // distinta al servidor, y puede atenderla otro proceso WebApp.exe).
+            { WebProperty=Server }
+            Property Integer piOk 0
+            { WebProperty=Server }
+            Property String  psMal ""
+
+            Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                String sRuta
+                Get RutaSubida of oSubirFiles sFileName to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Integer iOk
+                String  sMotivo sMal
+
+                Forward Send OnFileFinished sFileName sLocalPath
+                Get ProcesarArchivo of oSubirFiles "negro" sFileName sLocalPath to sMotivo
+                If (sMotivo = "") Begin
+                    WebGet piOk to iOk
+                    WebSet piOk to (iOk + 1)
+                End
+                Else Begin
+                    WebGet psMal to sMal
+                    WebSet psMal to (sMal + "- " + sFileName + " (" + sMotivo + ")" + Character(10))
+                End
+            End_Procedure
+
+            Procedure OnUploadFinished
+                Integer iOk
+                String  sMal
+
+                Forward Send OnUploadFinished
+                WebGet piOk  to iOk
+                WebGet psMal to sMal
+                WebSet piOk  to 0
+                WebSet psMal to ""
+                Send ResumenSubida of oSubirFiles "negro" iOk sMal
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        String sDummy
+        Send SetBreadcrumbCaption "Subir PDFs"
+        Send SetHeaderCaption     "Subir PDFs"
+        // Se aseguran las dos carpetas de destino
+        Get CarpetaDestino "blanco" to sDummy
+        Get CarpetaDestino "negro"  to sDummy
+    End_Procedure
+
+End_Object
