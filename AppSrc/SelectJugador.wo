@@ -4,6 +4,7 @@ Use cWebButton.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
 Use cWebLabel.pkg
+Use cWebCombo.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
@@ -34,15 +35,130 @@ Object oSelectJugador is a cWebView
 
     Object oequipoDD is a cequipoDataDictionary
         Set DDO_Server to oligaDD
+
+        // Filtro por liga: se define aqui porque equipo es el archivo principal de este DDO.
+        // Los jugadores/entrenadores (clientes) heredan esta restriccion.
+        Property Integer piFiltroLiga 0
+
+        Procedure OnConstrain
+            Integer iLiga
+            Get piFiltroLiga to iLiga
+            If (iLiga <> 0) Begin
+                Constrain equipo.LigaID eq iLiga
+            End
+        End_Procedure
     End_Object
 
     Object ojugadorDD is a cjugadorDataDictionary
         Set DDO_Server to oequipoDD
         Set Auto_Fill_State to True
+
+        // Filtros de busqueda (se combinan entre si). Vacio / 0 = sin filtrar.
+        Property String  psFiltroNac    ""
+        Property Integer piFiltroEquipo 0
+
+        Procedure OnConstrain
+            String  sNac
+            Integer iEquipo
+
+            Get psFiltroNac    to sNac
+            Get piFiltroEquipo to iEquipo
+
+            If (sNac <> "") Begin
+                Constrain jugador.Nacionalidad eq sNac
+            End
+            If (iEquipo <> 0) Begin
+                Constrain jugador.EquipoID eq iEquipo
+            End
+        End_Procedure
     End_Object
 
     Set Main_DD to ojugadorDD
     Set Server  to ojugadorDD
+
+    // --- Filtros combinados: Nacionalidad, Equipo y Liga ------------------
+    Object oFiltroNac is a cWebCombo
+        Set piColumnSpan to 2
+        Set psLabel to "Nacionalidad"
+        Set peLabelPosition to lpTop
+        Set pbAddEmptyItem to True
+        Set psEmptyItemDescription to "Todas"
+        Set pbServerOnChange to True
+
+        // Valores de la tabla de validacion (CodeMast, tipo NACIONAL)
+        Procedure OnFill
+            Forward Send OnFill
+            Clear CodeMast
+            Move "NACIONAL" to CodeMast.Type
+            Find ge CodeMast by Index.1
+            While ((Found) and (Trim(CodeMast.Type) = "NACIONAL"))
+                Send AddComboItem (Trim(CodeMast.Code)) (Trim(CodeMast.Description))
+                Find gt CodeMast by Index.1
+            Loop
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Forward Send OnChange sNewValue sOldValue
+            Set psFiltroNac of ojugadorDD to sNewValue
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    Object oFiltroEquipo is a cWebCombo
+        Set piColumnSpan to 2
+        Set psLabel to "Equipo"
+        Set peLabelPosition to lpTop
+        Set pbAddEmptyItem to True
+        Set psEmptyItemDescription to "Todos"
+        Set pbServerOnChange to True
+
+        Procedure OnFill
+            Forward Send OnFill
+            Clear equipo
+            Find gt equipo by Index.1
+            While (Found)
+                Send AddComboItem (String(equipo.ID)) (Trim(equipo.Nombre))
+                Find gt equipo by Index.1
+            Loop
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Forward Send OnChange sNewValue sOldValue
+            Set piFiltroEquipo of ojugadorDD to (Integer(sNewValue))
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    Object oFiltroLiga is a cWebCombo
+        Set piColumnSpan to 2
+        Set psLabel to "Liga"
+        Set peLabelPosition to lpTop
+        Set pbAddEmptyItem to True
+        Set psEmptyItemDescription to "Todas"
+        Set pbServerOnChange to True
+
+        Procedure OnFill
+            Forward Send OnFill
+            Clear liga
+            Find gt liga by Index.1
+            While (Found)
+                Send AddComboItem (String(liga.ID)) (Trim(liga.Nombre))
+                Find gt liga by Index.1
+            Loop
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Forward Send OnChange sNewValue sOldValue
+            Set piFiltroLiga of oequipoDD to (Integer(sNewValue))
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    // Reconstruye las restricciones del DDO con los filtros actuales y recarga la lista
+    Procedure AplicarFiltros
+        Send RebuildAllConstraints of ojugadorDD
+        Send MoveToFirstRow of oList
+    End_Procedure
 
     Object oHeader is a cWebLabel
         Set psCaption to ""
@@ -167,6 +283,15 @@ Object oSelectJugador is a cWebView
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
         Boolean bLookup
+
+        // Al entrar se limpian los filtros
+        Set psFiltroNac    of ojugadorDD to ""
+        Set piFiltroEquipo of ojugadorDD to 0
+        Set piFiltroLiga   of oequipoDD to 0
+        WebSet psValue of oFiltroNac    to ""
+        WebSet psValue of oFiltroEquipo to ""
+        WebSet psValue of oFiltroLiga   to ""
+        Send RebuildAllConstraints of ojugadorDD
 
         Send SetBreadcrumbCaption "Jugadores"
         Send SetHeaderCaption     "Jugadores"
